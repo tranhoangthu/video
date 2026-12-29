@@ -34,3 +34,16 @@ jobs:
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
           CLAUDE_KEY: ${{ secrets.CLAUDE_KEY }}
           SUPADATA_KEY: ${{ secrets.SUPADATA_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request
+          # cài các mã bí mật qua API của Cloudflare (chỉ khi có giá trị)
+          acct = os.environ.get('CLOUDFLARE_ACCOUNT_ID'); tok = os.environ.get('CLOUDFLARE_API_TOKEN')
+          for k in ['GH_TOKEN', 'APP_PASSWORD', 'CLAUDE_KEY', 'SUPADATA_KEY']:
+            v = os.environ.get(k)
+            if not v: continue
+            data = json.dumps({'name': k, 'text': v}).encode()
+            r = urllib.request.Request(f'https://api.cloudflare.com/client/v4/accounts/{acct}/workers/scripts/tht-video/secrets', data=data, method='PUT', headers={'Authorization': f'Bearer {tok}', 'Content-Type': 'application/json'})
+            try: urllib.request.urlopen(r)
+            except Exception as e: print(k, 'loi', e)
+          PY
