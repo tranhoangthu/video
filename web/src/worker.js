@@ -37,7 +37,7 @@ function gh(env, path, opt = {}) {
   return fetch(`https://api.github.com/repos/${env.REPO}${path}`, {
     ...opt,
     headers: {
-      authorization: `Bearer ${env.GH_TOKEN}`, 'user-agent': 'hdvetay', 'x-github-api-version': '2022-11-28',
+      ...(env.GH_TOKEN ? { authorization: `Bearer ${env.GH_TOKEN}` } : {}), 'user-agent': 'hdvetay', 'x-github-api-version': '2022-11-28',
       accept: 'application/vnd.github+json', ...(opt.headers || {}),
     },
   });
